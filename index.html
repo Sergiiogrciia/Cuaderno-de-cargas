@@ -463,9 +463,9 @@ ol.steps { margin: 0; padding-left: 1.2em; font-size: 0.9rem; display: flex; fle
       { id: "militar-maquina", n: "Militar en multipower", c: "A", rest: 180, note: "Primer ejercicio de hombro, con el tríceps descansado." },
       { id: "deltoide-posterior", n: "Deltoide posterior", c: "A", rest: 105 },
       { id: "laterales-maquina", n: "Laterales en máquina", c: "A", rest: 90 },
+      { id: "abductor", n: "Abductor en máquina Technogym", c: "C", rest: 90 },
       { id: "femoral-sentado", n: "Femoral sentado Technogym", c: "A", rest: 105 },
-      { id: "femoral-tumbado", n: "Femoral tumbado", c: "A", rest: 105 },
-      { id: "abductor", n: "Abductor", c: "C", rest: 90 },
+      { id: "femoral-tumbado", n: "Femoral tumbado Technogym", c: "A", rest: 105 },
       { id: "gemelo-pie", n: "Gemelo en prensa Technogym", c: "A", rest: 105, note: "Recorrido completo y pausa de 1 a 2 s abajo." }
     ] }
   ];
@@ -649,13 +649,13 @@ ol.steps { margin: 0; padding-left: 1.2em; font-size: 0.9rem; display: flex; fle
     const s = last.raw[k];
     return s && (s.w != null || s.r != null) ? s : null;
   }
-  /* Doble progresión: mismo peso hasta llegar a 12 reps en TODAS las series; entonces se sube el peso
-     y se vuelve a 8-9. Cada serie se compara con la misma serie de la última vez. */
+  /* Doble progresión por serie: cada serie mantiene el peso hasta llegar a 12 reps; entonces sube 2,5 kg
+     y vuelve a 8-9. Cada serie se compara con la misma serie de la última vez. */
   const TOP = 12, BOTTOM = 8;
   function setGoal(ref) {
     if (!ref || ref.r == null) return "";
     const w = ref.w != null ? fmt(ref.w) + " kg" : "mismo peso";
-    if (ref.r >= TOP) return w + " × " + TOP + " · ya en el tope, mantenlo";
+    if (ref.r >= TOP) return ref.w != null ? "sube a " + fmt(ref.w + 2.5) + " kg y busca " + BOTTOM + "-" + (BOTTOM + 1) + " · hiciste " + fmt(ref.w) + "×" + ref.r : "sube el peso y busca " + BOTTOM + "-" + (BOTTOM + 1);
     if (ref.r < BOTTOM) return w + " · llega a " + BOTTOM;
     return w + " × " + (ref.r + 1);
   }
@@ -768,7 +768,7 @@ ol.steps { margin: 0; padding-left: 1.2em; font-size: 0.9rem; display: flex; fle
       const afterDeload = !state.deload && sugg && last && last.doc.deload && !last.other;
       const goal = sugg
         ? '<div class="goal"><b>Objetivo' + (afterDeload ? " (vs. " + dmy(goalRef.doc.date) + ", antes de la descarga)" : "") + "</b>" + (sugg.text ? "<span>" + esc(sugg.text) + "</span>"
-            : sugg.lines.map(x => '<span class="gl"><i class="chip ' + chipClass(x.lab) + '">' + esc(x.lab) + "</i>" + esc(x.txt) + "</span>").join("") + '<span class="gnote">Mismo peso hasta llegar a 12 en todas las series. Si hoy no sale la rep extra, repite el peso.</span>') + "</div>"
+            : sugg.lines.map(x => '<span class="gl"><i class="chip ' + chipClass(x.lab) + '">' + esc(x.lab) + "</i>" + esc(x.txt) + "</span>").join("") + '<span class="gnote">Cada serie sube de peso cuando ella sola llega a 12 reps. Si hoy no sale la rep extra, repite el peso.</span>') + "</div>"
         : last && last.other
           ? '<p class="goal first"><b>Primera vez este día</b><span>El ' + DOW[parseISO(last.doc.date).getDay()] + " hiciste " + esc(last.sets.map(setText).join(" · ")) + ". Úsalo solo como orientación: hoy llegas con otra fatiga.</span></p>"
           : (last ? "" : '<p class="goal first"><b>Primera vez</b><span>Anota el peso con el que empiezas.</span></p>');
